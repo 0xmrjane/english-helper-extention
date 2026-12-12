@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Voice Helper</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Sarabun", "Segoe UI", Tahoma, sans-serif; background: #0B0E11; color: #EAECEF; margin: 0; height: 100vh; display: flex; flex-direction: column; font-size: 14px; }
+  header { background: rgba(24, 26, 32, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #2B3139; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 15px; font-weight: 700; margin: 0; color: #F0B90B; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+  header a { font-size: 12px; font-weight: 600; color: #F0B90B; text-decoration: none; padding: 5px 11px; border-radius: 8px; background: rgba(240, 185, 11, 0.12); border: 1px solid rgba(240, 185, 11, 0.3); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+  header a:hover { background: #F0B90B; color: #0B0E11; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(240, 185, 11, 0.25); }
+  header a:active { transform: translateY(0) scale(0.97); }
+  .controls { background: #181A20; padding: 16px; border-bottom: 1px solid #2B3139; display: flex; flex-direction: column; gap: 11px; align-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+  .status { font-size: 13px; color: #848E9C; min-height: 18px; text-align: center; font-weight: 500; }
+  .live { font-size: 13px; color: #F0B90B; font-style: italic; min-height: 18px; text-align: center; }
+  button { border: none; border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+  button:hover:not(:disabled) { transform: translateY(-1.5px); }
+  button:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+  button.listen { background: linear-gradient(135deg, #FCD535, #F0B90B); color: #0B0E11; font-size: 15px; padding: 12px 28px; box-shadow: 0 4px 14px rgba(240, 185, 11, 0.25); width: 100%; max-width: 230px; }
+  button.listen::after { content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); transition: left 0.45s ease; }
+  button.listen:hover:not(:disabled)::after { left: 130%; }
+  button.listen:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(240, 185, 11, 0.4); filter: brightness(1.05); }
+  button.listen.on { background: linear-gradient(135deg, #F6465D, #D9304E); color: #FFFFFF; box-shadow: 0 0 0 0 rgba(246, 70, 93, 0.5); animation: pulseGlow 1.6s infinite; }
+  @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(246, 70, 93, 0.55); } 70% { box-shadow: 0 0 0 12px rgba(246, 70, 93, 0); } 100% { box-shadow: 0 0 0 0 rgba(246, 70, 93, 0); } }
+  button.secondary { background: #2B3139; color: #EAECEF; border: 1px solid #363D47; font-weight: 600; }
+  button.secondary:hover:not(:disabled) { background: #363D47; border-color: #F0B90B; color: #F0B90B; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+  button:disabled { background: #2B3139; color: #5E6673; cursor: not-allowed; box-shadow: none; }
+  .intent-row { width: 100%; display: flex; gap: 6px; }
+  .intent-row input { flex: 1; border: 1px solid #2B3139; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; min-width: 0; background: #0B0E11; color: #EAECEF; transition: all 0.2s ease; }
+  .intent-row input::placeholder { color: #5E6673; }
+  .intent-row input:hover { border-color: #474D57; }
+  .intent-row input:focus { outline: none; border-color: #F0B90B; background: #12161C; box-shadow: 0 0 0 3px rgba(240, 185, 11, 0.15); }
+  .check { font-size: 13px; color: #B7BDC6; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .check input { accent-color: #0ECB81; width: 15px; height: 15px; cursor: pointer; }
+  .thread { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .thread::-webkit-scrollbar { width: 6px; }
+  .thread::-webkit-scrollbar-thumb { background: #2B3139; border-radius: 999px; }
+  .thread::-webkit-scrollbar-thumb:hover { background: #474D57; }
+  @keyframes slideUpFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .bubble { background: #181A20; border-radius: 12px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); border: 1px solid #2B3139; transition: box-shadow 0.2s ease, border-color 0.2s ease; animation: slideUpFade 0.25s ease-out; }
+  .bubble:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); border-color: #363D47; }
+  .bubble.incoming { border-left: 4px solid #F0B90B; }
+  .bubble.reply { border-left: 4px solid #0ECB81; background: linear-gradient(180deg, #181A20 0%, #131B1A 100%); }
+  .label { font-size: 11px; font-weight: 700; color: #848E9C; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .bubble.incoming .label { color: #F0B90B; }
+  .bubble.reply .label { color: #0ECB81; }
+  .text { font-size: 14px; line-height: 1.55; white-space: pre-wrap; color: #EAECEF; }
+  .text.th { color: #B7BDC6; margin-top: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px; border-bottom: 1px solid #2B3139; vertical-align: top; color: #EAECEF; }
+  th { background: #1E2329; font-weight: 600; color: #848E9C; }
+  .example { color: #848E9C; font-size: 11px; margin-top: 2px; }
+  .reply-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .reply-actions button { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+  .error { color: #F6465D; background: rgba(246, 70, 93, 0.1); border: 1px solid rgba(246, 70, 93, 0.3); border-radius: 10px; padding: 10px 12px; font-size: 13px; white-space: pre-wrap; animation: slideUpFade 0.2s ease-out; }
+  .empty { color: #848E9C; text-align: center; margin-top: 28px; font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>English Voice Helper</h1>
+  <a href="#" id="openOptions">ตั้งค่า API key</a>
+</header>
+
+<div class="controls">
+  <div class="status" id="status">กดปุ่ม Start เพื่อเริ่มฟังเสียง</div>
+  <div class="live" id="live"></div>
+  <button class="listen" id="listenBtn">🎙 Start</button>
+  <div class="intent-row">
+    <input type="text" id="intent" placeholder="อยากตอบว่าอะไร (พิมพ์ หรือกดพูดไทย)">
+    <button class="secondary" id="intentMicBtn">🎤</button>
+  </div>
+  <label class="check"><input type="checkbox" id="autoSpeak" checked> อ่านคำตอบอัตโนมัติ</label>
+  <button class="secondary" id="clearBtn">เริ่มบทสนทนาใหม่</button>
+</div>
+
+<div class="thread" id="thread">
+  <div class="empty" id="emptyMsg">กดปุ่ม Start เพื่อเริ่มฟังเสียง<br>ระบบจะแปลภาษาและร่างคำตอบให้โดยอัตโนมัติ</div>
+</div>
+
+<script src="sidepanel.js"></script>
+</body>
+</html>

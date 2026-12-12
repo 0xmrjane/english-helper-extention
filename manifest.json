@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "English Voice Helper",
+  "version": "1.0.0",
+  "description": "ฟังภาษาอังกฤษผ่านไมค์ แปลเป็นไทย อธิบายคำศัพท์ และร่างคำตอบภาษาอังกฤษด้วย Gemini (AI Studio) หรือ Claude",
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "เปิด English Voice Helper"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html"
+}
